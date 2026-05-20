@@ -14,7 +14,23 @@ connectDB();
 // ── Express App ───────────────────────────────────────────────────────────────
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || '*' }));
+const allowedOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+if (process.env.CLIENT_URL) {
+  allowedOrigins.push(process.env.CLIENT_URL);
+}
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      console.warn(`⚠️ CORS Request from unlisted origin: ${origin}`);
+      callback(null, true); // Allow but log warning to avoid blocking user deployments
+    }
+  },
+  credentials: true
+}));
 app.use(express.json());
 
 // ── Routes ────────────────────────────────────────────────────────────────────
